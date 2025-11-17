@@ -1,6 +1,9 @@
 from django.shortcuts import render
 from django.http import HttpResponse, JsonResponse
+from django.views.decorators.csrf import csrf_exempt
 from .models import *
+import datetime
+import json
 
 # Create your views here.
 def pagina_de_prueba(request):
@@ -41,3 +44,16 @@ def devolver_juegos_por_id(request, id_solicitado):
     }
 
     return JsonResponse(resultado, json_dumps_params={'ensure_ascii' : True})
+
+@csrf_exempt
+def guardar_comentario(request, id_solicitado):
+    if request.method != 'POST':
+        return None
+    
+    json_peticion = json.loads(request.body)
+    comentario = Tcomentarios()
+    comentario.comentario = json_peticion['nuevo_comentario']
+    comentario.juego = Tjuegos.objects.get(id = id_solicitado)
+    comentario.fecha = datetime.datetime.today()
+    comentario.save()
+    return JsonResponse({'status' : 'ok'})
